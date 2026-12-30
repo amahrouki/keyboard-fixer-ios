@@ -1,0 +1,16 @@
+{
+  "dependencies": {
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/ios": "^7.0.0"
+  },
+  "description": "KeyboardFixer - مصلح الكتابة iOS app + keyboard extension (Capacitor)",
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0"
+  },
+  "name": "keyboard-fixer-ios",
+  "private": true,
+  "scripts": {
+    "sync": "cap sync ios"
+  },
+  "version": "1.0.0"
+}

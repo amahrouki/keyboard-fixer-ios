@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KeyboardFixer — مصلح الكتابة</title>
+<style>
+:root{--bg:#0d1017;--card:#171c28;--card2:#1f2637;--amber:#f2b705;--amber2:#d99a06;--text:#f5f1e6;--muted:#a8b0c2;--teal:#2dd4bf}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(120% 60% at 50% 0%,#1b2233 0%,var(--bg) 60%);color:var(--text);font-family:-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;min-height:100vh;padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 28px)}
+.wrap{max-width:560px;margin:0 auto}
+header{text-align:center;margin:8px 0 20px}
+.logo{font-size:44px;line-height:1}
+h1{margin:8px 0 4px;font-size:30px}
+h1 .hl{background:linear-gradient(transparent 55%,var(--amber) 55%);color:#111;padding:0 6px;border-radius:4px}
+.sub{color:var(--muted);font-size:16px;line-height:1.7}
+.card{background:var(--card);border:1px solid #262f45;border-radius:20px;padding:16px;margin:14px 0}
+label{display:block;font-weight:700;margin-bottom:8px;font-size:17px}
+textarea{width:100%;min-height:110px;resize:vertical;background:var(--card2);color:var(--text);border:1px solid #2e3850;border-radius:14px;padding:14px;font-size:20px;line-height:1.6;font-family:inherit}
+textarea:focus{outline:2px solid var(--amber)}
+#output{min-height:110px;background:#101623;border:1px dashed #3a4560;border-radius:14px;padding:14px;font-size:22px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+#output:empty::before{content:"النص المتصلح هيظهر هنا…";color:var(--muted);font-size:17px}
+.dir{display:inline-block;background:#2a2410;color:var(--amber);border:1px solid var(--amber2);border-radius:999px;padding:4px 14px;font-size:14px;font-weight:700;margin-bottom:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+button{flex:1;min-height:52px;border:0;border-radius:999px;font-size:17px;font-weight:800;font-family:inherit;cursor:pointer;padding:10px 14px}
+.primary{background:var(--amber);color:#111}
+.ghost{background:var(--card2);color:var(--text);border:1px solid #2e3850}
+button:active{transform:scale(.98)}
+.examples{display:flex;gap:10px;flex-wrap:wrap}
+.chip{background:var(--card2);border:1px solid #2e3850;color:var(--text);border-radius:999px;padding:10px 16px;font-size:16px;min-height:48px;flex:0 1 auto}
+.chip b{color:var(--amber)}
+ol{line-height:2;font-size:16.5px;padding-inline-start:22px;margin:6px 0}
+.path{background:var(--card2);border-radius:12px;padding:12px 14px;line-height:2;font-size:16px}
+.note{color:var(--muted);font-size:15px;line-height:1.8}
+.toast{position:fixed;inset-inline:0;bottom:calc(env(safe-area-inset-bottom) + 22px);text-align:center;pointer-events:none;opacity:0;transition:opacity .25s}
+.toast span{background:var(--teal);color:#06251f;font-weight:800;border-radius:999px;padding:10px 22px;font-size:16px}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="logo">⌨️</div>
+<h1><span class="hl">KeyboardFixer</span></h1>
+<div class="sub">مصلح الكتابة — كتبت بلغة كيبورد غلط؟<br>الصق النص هنا وهيتصلح للي كنت قصدك تكتبه.</div>
+</header>
+
+<div class="card">
+<label for="input">النص الملخبط</label>
+<textarea id="input" placeholder="مثال: sghl  أو  اثممخ" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+<div class="row">
+<button class="ghost" id="btnEnAr" type="button">English ← عربي</button>
+<button class="ghost" id="btnArEn" type="button">عربي ← English</button>
+<button class="ghost" id="btnClear" type="button">مسح</button>
+</div>
+</div>
+
+<div class="card">
+<span class="dir" id="dirLabel">الاتجاه: تلقائي</span>
+<label>النص المتصلح</label>
+<div id="output" dir="auto"></div>
+<div class="row">
+<button class="primary" id="btnCopy" type="button">📋 نسخ النص المتصلح</button>
+<button class="ghost" id="btnShare" type="button">مشاركة</button>
+</div>
+</div>
+
+<div class="card">
+<label>جرّب بنفسك</label>
+<div class="examples">
+<button class="chip" type="button" data-ex="sghl"><b>sghl</b> ← سلام</button>
+<button class="chip" type="button" data-ex="اثممخ"><b>اثممخ</b> ← hello</button>
+<button class="chip" type="button" data-ex=";ghl ugd;l"><b>;ghl ugd;l</b> ← كلام عليكم</button>
+</div>
+</div>
+
+<div class="card">
+<label>⌨️ فعّل كيبورد الإصلاح (الأهم)</label>
+<p class="note">عشان تصلح وانت بتكتب في أي تطبيق، فعّل لوحة مفاتيح KeyboardFixer مرة واحدة:</p>
+<div class="path">الإعدادات ← عام ← لوحة المفاتيح ← لوحات المفاتيح ← إضافة لوحة مفاتيح جديدة ← <b>KeyboardFixer</b></div>
+<ol>
+<li>اكتب عادي بالكيبورد اللي انت عليه، حتى لو اللغة غلط.</li>
+<li>دوس على الكرة الأرضية 🌐 وبدّل لكيبورد <b>KeyboardFixer</b>.</li>
+<li>دوس <b>«إصلاح الجملة»</b> أو <b>«إصلاح الكلمة»</b>، فالنص يتصلح في مكانه.</li>
+<li>ارجع بالكرة الأرضية لكيبوردك وكمل كتابة.</li>
+</ol>
+<p class="note">الكيبورد مش محتاج «السماح بالوصول الكامل» ومش بيبعت أي حاجة بره موبايلك.</p>
+</div>
+</div>
+<div class="toast" id="toast"><span id="toastText"></span></div>
+
+<script>
+'use strict';
+var EN_TO_AR={'`':'ذ','q':'ض','w':'ص','e':'ث','r':'ق','t':'ف','y':'غ','u':'ع','i':'ه','o':'خ','p':'ح','[':'ج',']':'د','a':'ش','s':'س','d':'ي','f':'ب','g':'ل','h':'ا','j':'ت','k':'ن','l':'م',';':'ك',"'":'ط','z':'ئ','x':'ء','c':'ؤ','v':'ر','b':'لا','n':'ى','m':'ة',',':'و','.':'ز','/':'ظ','\\':'\\','~':'ّ','!':'!','@':'@','#':'#','$':'$','%':'٪','^':'^','&':'&','*':'*','(':')',')':'(','_':'ـ','+':'+','{':'ج','}':'د','|':'|','?':'؟',':':':'};
+var AR_TO_EN={};
+Object.keys(EN_TO_AR).forEach(function(k){var v=EN_TO_AR[k];if(v.length===1&&!(v in AR_TO_EN))AR_TO_EN[v]=k;});
+AR_TO_EN['ج']='[';AR_TO_EN['د']=']';AR_TO_EN['ِ']='T';AR_TO_EN['ٍ']='Y';AR_TO_EN['ّ']='~';AR_TO_EN['ْ']='U';
+AR_TO_EN['،']='K';AR_TO_EN['؟']='?';AR_TO_EN['٪']='%';AR_TO_EN['ـ']='_';AR_TO_EN['(']=')';AR_TO_EN[')']='(';
+AR_TO_EN['أ']='H';AR_TO_EN['آ']='N';AR_TO_EN['إ']='Y';AR_TO_EN['َ']='Q';AR_TO_EN['ً']='W';AR_TO_EN['ُ']='E';AR_TO_EN['ٌ']='R';
+function enToAr(text){var out='';for(var i=0;i<text.length;i++){var ch=text[i];if(ch in EN_TO_AR)out+=EN_TO_AR[ch];else if(ch>='A'&&ch<='Z'&&EN_TO_AR[ch.toLowerCase()])out+=EN_TO_AR[ch.toLowerCase()];else out+=ch;}return out;}
+function arToEn(text){var out='';for(var i=0;i<text.length;i++){var two=text.substr(i,2);
+if(two==='لا'&&(i===0||/\s/.test(text[i-1]))){out+='b';i++;continue;}
+if(two==='لأ'){out+='G';i++;continue;}
+if(two==='لآ'){out+='B';i++;continue;}
+if(two==='لإ'){out+='lh';i++;continue;}
+var ch=text[i];out+=(ch in AR_TO_EN)?AR_TO_EN[ch]:ch;}return out;}
+function detectDirection(text){var ar=0,en=0;for(var i=0;i<text.length;i++){var c=text.charCodeAt(i);if(c>=0x0600&&c<=0x06FF)ar++;else if((c>=65&&c<=90)||(c>=97&&c<=122))en++;}
+if(ar>en)return 'ar2en';if(en>ar)return 'en2ar';return en>0?'en2ar':'ar2en';}
+
+var input=document.getElementById('input'),output=document.getElementById('output'),dirLabel=document.getElementById('dirLabel'),forced=null;
+function render(){var text=input.value;
+if(!text){output.textContent='';dirLabel.textContent='الاتجاه: تلقائي';return;}
+var dir=forced||detectDirection(text);
+output.textContent=dir==='en2ar'?enToAr(text):arToEn(text);
+dirLabel.textContent='الاتجاه: '+(dir==='en2ar'?'English ← عربي':'عربي ← English')+(forced?' (يدوي)':' (تلقائي)');}
+input.addEventListener('input',function(){forced=null;render();});
+document.getElementById('btnEnAr').addEventListener('click',function(){forced='en2ar';render();});
+document.getElementById('btnArEn').addEventListener('click',function(){forced='ar2en';render();});
+document.getElementById('btnClear').addEventListener('click',function(){input.value='';forced=null;render();input.focus();});
+document.querySelectorAll('.chip').forEach(function(chip){chip.addEventListener('click',function(){input.value=chip.getAttribute('data-ex');forced=null;render();});});
+
+var toast=document.getElementById('toast'),toastText=document.getElementById('toastText'),toastTimer=null;
+function showToast(msg){toastText.textContent=msg;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(function(){toast.classList.remove('show');},1800);}
+function fallbackCopy(text){var ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(e){}document.body.removeChild(ta);}
+document.getElementById('btnCopy').addEventListener('click',function(){var text=output.textContent;
+if(!text){showToast('مفيش نص لسه');return;}
+function done(){showToast('اتنسخ ✅');}
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){fallbackCopy(text);done();});}
+else{fallbackCopy(text);done();}});
+document.getElementById('btnShare').addEventListener('click',function(){var text=output.textContent;
+if(!text){showToast('مفيش نص لسه');return;}
+if(navigator.share){navigator.share({text:text}).catch(function(){});}
+else{document.getElementById('btnCopy').click();}});
+render();
+</script>
+</body>
+</html>
